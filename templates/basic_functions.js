@@ -1,3 +1,11 @@
+// 工具實際產生或複製成功時回報 Google Analytics。只帶工具識別值（blockly／form，
+// 與儀表板的路徑分類同名），不帶輸入內容或產生的程式碼。沒有 gtag 時不做任何事。
+function TrackToolSuccess(eventName, tool) {
+    if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, { tool: tool });
+    }
+}
+
 //https://stackoverflow.com/questions/26360414/javascript-how-to-correct-indentation-in-html-string
 function FormatHTML(str) {
 

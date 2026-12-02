@@ -24,6 +24,7 @@ eggs/
 .eggs/
 lib/
 !/protable/lib/
+!/offline/vendor/lib/
 lib64/
 parts/
 sdist/

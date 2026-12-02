@@ -1,0 +1,13 @@
+{% if offline %}
+<a href="ahktool.html" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'ahktool' %} w3-gray{% endif %}"{% if subpage == 'ahktool' %} aria-current="page"{% endif %}>填表工具</a>
+<a href="ahkblockly.html" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'ahkblockly' %} w3-gray{% endif %}"{% if subpage == 'ahkblockly' %} aria-current="page"{% endif %}>AHK 積木</a>
+<a href="{{ site_origin }}/{{ subpage }}" class="w3-bar-item w3-button w3-large w3-hover-blue" target="_blank" rel="noopener noreferrer">線上版（需要連線）</a>
+<span class="w3-bar-item w3-large">離線版 {{ offline_version }}</span>
+{% else %}
+<a href="/ahktool" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'ahktool' %} w3-gray{% endif %}"{% if subpage == 'ahktool' %} aria-current="page"{% endif %}>填表工具</a>
+<a href="/ahkblockly" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'ahkblockly' %} w3-gray{% endif %}"{% if subpage == 'ahkblockly' %} aria-current="page"{% endif %}>AHK 積木</a>
+<a href="/updateDiary" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'updateDiary' %} w3-gray{% endif %}"{% if subpage == 'updateDiary' %} aria-current="page"{% endif %}>更新日誌</a>
+<a href="/about" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'about' %} w3-gray{% endif %}"{% if subpage == 'about' %} aria-current="page"{% endif %}>關於作者</a>
+<a href="/faq" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'faq' %} w3-gray{% endif %}"{% if subpage == 'faq' %} aria-current="page"{% endif %}>常見問題</a>
+<a href="/privacy" class="w3-bar-item w3-button w3-large w3-hover-blue{% if subpage == 'privacy' %} w3-gray{% endif %}"{% if subpage == 'privacy' %} aria-current="page"{% endif %}>隱私權說明</a>
+{% endif %}

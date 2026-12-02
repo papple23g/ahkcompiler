@@ -1,0 +1,3 @@
+# 離線版的第三方檔案與匯出成品需保持位元組不變
+offline/vendor/** -text
+protable/** -text

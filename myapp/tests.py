@@ -1,4 +1,11 @@
-from django.test import SimpleTestCase
+import subprocess
+import tempfile
+import uuid
+from pathlib import Path
+from unittest import mock
+
+from django.conf import settings
+from django.test import SimpleTestCase, override_settings
 
 
 HOSTS = ('127.0.0.1', 'papple23g-ahkcompiler.herokuapp.com')
@@ -15,6 +22,16 @@ DOCUMENT_SOURCES = {
 
 
 class SiteParityTests(SimpleTestCase):
+    def test_publisher_setup(self) -> None:
+        self.assertRedirects(self.client.get('/'), '/ahkblockly')
+        response = self.client.get('/ads.txt')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/plain')
+        self.assertEqual(response.content.decode().strip(), 'google.com, pub-3626951597834728, DIRECT, f08c47fec0942fa0')
+        self.assertEqual(self.client.get('/privacy').status_code, 200)
+        self.assertContains(self.client.get('/ahkblockly'), 'name="google-adsense-account" content="ca-pub-3626951597834728"', count=1)
+        self.assertNotContains(self.client.get('/ahkblockly'), 'pagead2.googlesyndication.com')
+
     def test_every_page_preserves_production_document_sources(self) -> None:
         for host in HOSTS:
             for page, sources in DOCUMENT_SOURCES.items():
@@ -49,19 +66,12 @@ class CommentsTests(SimpleTestCase):
                 self.assertEqual(response['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups')
 
     def test_other_pages_do_not_load_comments(self) -> None:
-        for page in ('ahktool', 'faq', 'about', 'updateDiary'):
+        for page in ('ahktool', 'faq', 'about', 'updateDiary', 'privacy', 'privacy/'):
             with self.subTest(page=page):
                 response = self.client.get('/' + page)
                 self.assertNotContains(response, 'disqus_thread')
                 self.assertNotContains(response, 'comments.js')
                 self.assertEqual(response['Cross-Origin-Opener-Policy'], 'same-origin')
-
-
-import subprocess
-import tempfile
-import uuid
-from pathlib import Path
-from unittest import mock
 
 
 class CompileEndpointTests(SimpleTestCase):
@@ -141,3 +151,62 @@ class CompileEndpointTests(SimpleTestCase):
                 with self.subTest(path=path, key=key):
                     response = self.client.get(path, {'filename_key': key})
                     self.assertEqual(response.status_code, 302)
+
+
+class AdSlotTests(SimpleTestCase):
+    def test_tool_pages_use_the_existing_manual_unit_by_default(self) -> None:
+        for page in ('ahkblockly', 'ahktool'):
+            with self.subTest(page=page):
+                response = self.client.get('/' + page)
+                self.assertContains(response, 'data-ad-slot="9991757191"', count=1)
+                self.assertContains(response, 'id="ahk-ad"', count=1)
+
+    @override_settings(AHK_ADSENSE_SLOT='1234567890')
+    def test_only_tool_pages_have_the_manual_ad_controller(self) -> None:
+        for page in (*DOCUMENT_SOURCES, 'privacy'):
+            with self.subTest(page=page):
+                response = self.client.get('/' + page)
+                self.assertNotContains(response, 'pagead2.googlesyndication.com')
+                if page in ('ahkblockly', 'ahktool'):
+                    self.assertContains(response, 'data-ad-slot="1234567890"', count=1)
+                    self.assertContains(response, '/static/ahk_ads.js', count=1)
+                else:
+                    self.assertNotContains(response, 'data-ad-slot')
+                    self.assertNotContains(response, 'ahk_ads.js')
+
+    def test_empty_or_invalid_slots_are_disabled(self) -> None:
+        for slot in ('', '１２３', '123\" onload=\"alert(1)'):
+            for page in ('ahkblockly', 'ahktool'):
+                with self.subTest(slot=slot, page=page), self.settings(AHK_ADSENSE_SLOT=slot):
+                    response = self.client.get('/' + page)
+                    self.assertContains(response, 'data-ad-slot=""', count=1)
+
+
+class ProductionBehaviourTests(SimpleTestCase):
+    def test_analytics_and_success_events(self) -> None:
+        for page in ('ahkblockly', 'ahktool'):
+            with self.subTest(page=page):
+                response = self.client.get('/' + page)
+                self.assertContains(response, 'gtag/js?id=G-W2NEV5695P', count=1)
+                self.assertContains(response, 'function TrackToolSuccess(', count=1)
+                self.assertContains(response, 'ahk_generate_success')
+                self.assertContains(response, 'ahk_copy_success')
+
+    def test_online_tools_keep_the_compiler_and_link_the_offline_release(self) -> None:
+        blockly = self.client.get('/ahkblockly')
+        self.assertContains(blockly, 'https://compile.papple23g.com')
+        self.assertContains(blockly, '下載.exe檔(64-bit)')
+        download = ('https://github.com/papple23g/ahkcompiler/releases/download/'
+                    '1.13.0/AHK.Blockly.1.13.0.zip')
+        for page in ('ahkblockly', 'ahktool', 'faq', 'updateDiary'):
+            with self.subTest(page=page):
+                self.assertContains(self.client.get('/' + page), f'href="{download}"')
+        for page in (*DOCUMENT_SOURCES, 'privacy'):
+            with self.subTest(page=page):
+                self.assertNotContains(self.client.get('/' + page), '{%')
+
+    def test_blockly_media_is_served_from_this_site(self) -> None:
+        static = Path(settings.BASE_DIR, 'static')
+        self.assertIn("new URL('blockly/media/', document.currentScript.src).href",
+                      (static / 'workspace.js').read_text(encoding='utf-8'))
+        self.assertEqual(len(list((static / 'blockly' / 'media').iterdir())), 15)

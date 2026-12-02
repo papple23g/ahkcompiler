@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Sitemap: https://papple23g-ahkcompiler.herokuapp.com/sitemap.xml

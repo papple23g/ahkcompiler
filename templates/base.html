@@ -6,7 +6,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>AHK 語法產生器</title>
+    <title>{{ page_title }}｜Papple Studio</title>
+    <meta name="description" content="{{ description }}">
+    {% if offline %}
+    <link rel="shortcut icon" type="image/x-icon" href="lib/favicon200218-2.ico">
+    <link rel="stylesheet" href="lib/w3.css">
+    <script src="lib/brython.min.js"></script>
+    <script src="lib/brython_stdlib.js"></script>
+    {% else %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta name="twitter:card" content="summary">
+    {% if subpage == 'ahkblockly' or subpage == 'ahktool' %}
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"{{ page_title|escapejs }}","url":"{{ canonical|escapejs }}","applicationCategory":"DeveloperApplication","operatingSystem":"Web","inLanguage":"zh-Hant"}</script>
+    {% endif %}
+    <meta name="google-adsense-account" content="ca-pub-3626951597834728">
     <link rel="shortcut icon" type="image/png" href="{% static 'favicon200218-2.ico' %}" />
     <!--CSS庫-->
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
@@ -43,12 +60,19 @@
             allow_ad_personalization_signals: false
         });
     </script>
+    {% endif %}
 
     <style>
         body {
-            overflow: hidden;
+            overflow-x: clip;
         }
 
+        #div_header { display:flex; align-items:center; min-height:72px; padding:0 18px; }
+        #div_header h1 { font:600 clamp(23px,4vw,34px)/1.3 "Microsoft JhengHei",sans-serif; margin:12px 0; }
+        #div_headerAndBars nav { margin-bottom:1em; font-family:"Microsoft JhengHei",sans-serif; }
+        .page-guide { max-width:68rem; margin:8px auto 14px; padding:0 16px; line-height:1.65; }
+        .page-guide summary { cursor:pointer; color:#364aa3; }
+        .page-guide pre { overflow-x:auto; }
         body>.ui-infobar,
         body>.ui-toc,
         body>.ui-affix-toc {
@@ -107,6 +131,11 @@
         button.disabled_button {
             color: gray !important;
         }
+        {% if offline %}
+        /* 離線版沒有右側說明欄，工具使用整列寬度。 */
+        body #div_subMainPage > #div_ahkblockly_gui { width: 100% !important; margin-bottom: 24px; }
+        body #div_subMainPage > div.main { width: 100% !important; margin: 0 0 40px; }
+        {% endif %}
     </style>
 
 

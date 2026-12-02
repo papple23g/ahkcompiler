@@ -2,57 +2,67 @@
 
 {% include 'base.html' %}
 
-<body onload="brython(1)">
+<body onload="brython(1)"{% if subpage == 'privacy' %} class="privacy-page"{% endif %}>
 
-    <div id="div_headerAndBars"></div>
-
-    <!--FB按讚--!>
-
+    <div id="div_headerAndBars">
+        <header class="w3-row-padding w3-indigo" id="div_header"><h1><b>{{ page_title }}</b></h1></header>
+        <nav class="w3-bar w3-black bars" aria-label="工具與說明">
+            {% include 'site_links.html' %}
+        </nav>
+    </div>
+    {% if subpage != 'privacy' %}{% include 'page_guide.html' %}{% endif %}
 
 <div id="div_subMainPage">
 
+{% if subpage == 'privacy' %}
+{% include 'privacy.html' %}
+{% endif %}
 
 
 {% if subpage == 'ahkblockly' %}
 <div id="div_ahkblockly_gui">
 {% include 'blocklyDiv.html' %}
 </div>
+{% if offline %}
+<script src="lib/workspace.js"></script>
+{% else %}
 <script src="{% static "workspace.js" %}"></script>
+{% endif %}
+{% endif %}
+
+{% if not offline %}
+{% if subpage == 'ahkblockly' or subpage == 'ahktool' %}
+{% include 'ahk_ads.html' %}
+{% endif %}
 {% endif %}
 
 </div>
 
 {% if subpage == 'ahkblockly' %}
+{% if offline %}
+<p id="comments" style="clear:both;padding:0 20px"><a href="{{ site_origin }}/ahkblockly#comments" target="_blank" rel="noopener noreferrer">前往網站閱讀與發表留言（需要連線）</a></p>
+{% else %}
 {% include 'disqus_comments.html' %}
+{% endif %}
 {% endif %}
 
 <script type="text/python">
 
 {% include 'base_function.py' %}
 
-#置入header DIV元素
-doc['div_headerAndBars']<=DIV_header()
-
-
-#根據subpage置入bar DIV元素
 {% if subpage == "ahktool" %}
-doc['div_headerAndBars']<=DIV_bars(0)
 {% include 'ahktool.py' %}
 
 {% elif subpage == "ahkblockly" %}
-doc['div_headerAndBars']<=DIV_bars(1)
 {% include 'ahkblockly.py' %}
 
 {% elif subpage == "updateDiary" %}
-doc['div_headerAndBars']<=DIV_bars(2)
 {% include 'updateDiary.py' %}
 
 {% elif subpage == "about" %}
-doc['div_headerAndBars']<=DIV_bars(3)
 {% include 'about.py' %}
 
 {% elif subpage == "faq" %}
-doc['div_headerAndBars']<=DIV_bars(4)
 {% include 'faq.py' %}
 
 {% endif %}

@@ -25,6 +25,9 @@ SECRET_KEY = '#r0=i684&j)vb)=uszhg+pctpf^1+fw%dn39h0=39hm^0_%p)-'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+# 工具頁說明欄的手動廣告單元；環境變數 AHK_ADSENSE_SLOT 設為空字串即停用。
+AHK_ADSENSE_SLOT = os.environ.get('AHK_ADSENSE_SLOT', '9991757191').strip()
+
 ALLOWED_HOSTS = [
     '*',
     "papple23g-ahkcompiler.herokuapp.com",

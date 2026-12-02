@@ -1,6 +1,9 @@
 from django.shortcuts import render
 from django.http import HttpRequest,HttpResponse,HttpResponseRedirect
 from django.http import FileResponse
+from django.conf import settings
+from myapp.release import OFFLINE_URL, OFFLINE_VERSION
+from myapp.search_pages import ORIGIN, PAGES
 import logging
 import os
 import subprocess
@@ -14,11 +17,26 @@ logger=logging.getLogger(__name__)
 COMPILER_DIR=Path(__file__).resolve().parent.parent/"ahkfile1_30"
 COMPILE_TIMEOUT_SECONDS=30
 
-def homepage(req):
-    return HttpResponse("home page.")
+def homepage(req: HttpRequest) -> HttpResponse:
+    return HttpResponseRedirect('/ahkblockly')
+
+def page_context(subpage: str, offline: bool = False) -> dict[str, object]:
+    """線上頁面與離線匯出共用的樣板內容。"""
+    slot = settings.AHK_ADSENSE_SLOT
+    return {
+        'subpage': subpage,
+        'offline': offline,
+        'page_title': PAGES[subpage][0],
+        'description': PAGES[subpage][1],
+        'canonical': f'{ORIGIN}/{subpage}',
+        'site_origin': ORIGIN,
+        'offline_version': OFFLINE_VERSION,
+        'offline_url': OFFLINE_URL,
+        'ahk_adsense_slot': slot if slot.isascii() and slot.isdecimal() else '',
+    }
 
 def ahk_webpage(req: HttpRequest, subpage: str) -> HttpResponse:
-    response = render(req,"ahk_webpage.html",{'subpage':subpage})
+    response = render(req, "ahk_webpage.html", page_context(subpage))
     if subpage == 'ahkblockly':
         # Preserve the opener connection used by Disqus social-login popups.
         response['Cross-Origin-Opener-Policy'] = 'same-origin-allow-popups'

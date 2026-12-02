@@ -1,0 +1,11 @@
+{% load static %}
+<style>
+    /* 靠說明欄右側，與左側工具按鈕保持距離。 */
+    #ahk-ad {width:300px;margin:0 4px 24px auto;padding:0;}
+    #ahk-ad[hidden] {display:none !important;}
+    #ahk-ad-label {display:block;color:#777;font-size:12px;margin-bottom:4px;}
+</style>
+<section id="ahk-ad" aria-label="廣告" data-ad-slot="{{ ahk_adsense_slot }}" hidden>
+    <span id="ahk-ad-label">廣告</span>
+</section>
+<script src="{% static 'ahk_ads.js' %}?v=4"></script>

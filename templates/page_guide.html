@@ -1,0 +1,47 @@
+<section class="page-guide" aria-label="使用指南">
+{% if subpage == 'ahkblockly' or subpage == 'ahktool' %}
+<details>
+    <summary>{% if subpage == 'ahkblockly' %}怎麼把積木轉成 AHK 腳本？{% else %}怎麼用表單設定快捷鍵？{% endif %}</summary>
+    <ol>
+        {% if subpage == 'ahkblockly' %}
+        <li>從左側分類拖出熱鍵與動作積木，接在一起，填入按鍵或文字。</li>
+        <li>按「▼轉換為AHK語法」檢查輸出。要保留可編輯的積木，另存 XML。</li>
+        <li>複製語法或下載 .ahk 檔，在 Windows 以 AutoHotkey v1.1 執行。</li>
+        {% else %}
+        <li>選擇組合鍵和要執行的動作，例如啟動程式。</li>
+        <li>輸入程式名稱或路徑，檢查表單產生的語法。</li>
+        <li>複製語法，另存為 .ahk 檔，再用 AutoHotkey v1.1 執行。</li>
+        {% endif %}
+    </ol>
+    <p>AutoHotkey v1.1 範例。按 Ctrl＋Alt＋N 開啟記事本。</p>
+    <pre><code>^!n::Run, notepad.exe</code></pre>
+    {% if offline %}
+    <a href="{{ site_origin }}/faq" target="_blank" rel="noopener noreferrer">查看版本與語法錯誤說明（需要連線）</a>
+    {% else %}
+    <p><a href="{{ offline_url }}">下載離線版 {{ offline_version }}（ZIP）</a>，解壓縮後沒有網路也能產生語法。</p>
+    <a href="/faq">查看版本、語法錯誤與離線操作說明</a>
+    {% endif %}
+</details>
+{% elif subpage == 'faq' %}
+    <h2>產生的腳本用哪個版本執行？</h2>
+    <p>本站的積木與填表工具輸出 AutoHotkey v1.1 語法。在 Windows 同時裝了 v1 和 v2 時，請用 v1.1 開啟下載的 .ahk 檔。</p>
+    <h2>快捷鍵怎麼開記事本或切換視窗？</h2>
+    <p>在 v1.1 中，以下兩行分別將 Ctrl＋Alt＋N 設為開啟記事本，Ctrl＋Alt＋J 設為切換到已開啟的記事本視窗。</p>
+    <pre><code>^!n::Run, notepad.exe
+^!j::WinActivate, ahk_exe notepad.exe</code></pre>
+    <h2>執行時顯示無法辨識的動作，怎麼檢查？</h2>
+    <p>先確認用 v1.1 執行，再查看錯誤指出的行。重新複製完整輸出，確認換行、引號及參數完整。</p>
+    <h2>離線時怎麼編輯？</h2>
+    <p><a href="{{ offline_url }}">下載 AHK Blockly {{ offline_version }} 離線 ZIP</a>，解壓縮後以瀏覽器開啟 ahkblockly.html（積木）或 ahktool.html（填表）。儲存 XML 可保留下次要編輯的積木。其他版本列在<a href="https://github.com/papple23g/ahkcompiler/releases">發行版本</a>頁。</p>
+{% elif subpage == 'about' %}
+    <p>Papple Studio 製作這兩個工具，讓 Windows 使用者能以表單指定快捷鍵，或用 Blockly 組合流程並查看對應的 AutoHotkey v1.1 語法。</p>
+    <p>可到<a href="https://github.com/papple23g/ahkcompiler">專案原始碼</a>查閱 MIT 授權與回報問題，也可透過<a href="https://hackmd.io/@papple12g/B12AuO2d3">作者聯絡頁</a>查看信箱、噗浪和其他作品。</p>
+{% elif subpage == 'updateDiary' %}
+    <h2>離線版</h2>
+    <p>{{ offline_version }} 版由線上積木與填表工具的同一份原始碼打包，內含執行所需檔案。<a href="{{ offline_url }}">下載 {{ offline_version }} ZIP</a></p>
+    <h2>積木工具</h2>
+    <p>1.14.2（2024 年 12 月 19 日）修正反引號按鍵送出，1.14.0 加入偵測色碼積木。<a href="https://hackmd.io/@papple12g/SJ1fcu2On">完整積木更新日誌</a></p>
+    <h2>填表工具</h2>
+    <p>2.6 版更新關鍵字搜尋，沒有選取文字時會出現搜尋框，並調整純文字的送出方式。<a href="https://hackmd.io/@papple12g/rk3yqOnO2">完整填表更新日誌</a></p>
+{% endif %}
+</section>

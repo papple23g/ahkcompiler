@@ -31,5 +31,5 @@ jobs:
           python manage.py check
           python manage.py test --verbosity=2
           python -m unittest discover -s tests -v
-          node --test tests/comments.test.cjs
+          node --test tests/ads.test.cjs tests/comments.test.cjs
           python -c "from ahkcompiler.wsgi import application; assert callable(application)"

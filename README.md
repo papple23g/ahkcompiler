@@ -53,6 +53,8 @@ python manage.py runserver 8000
 ![AHK積木拼圖產生語法 - 網頁瀏覽圖](https://i.imgur.com/XDxVKCd.png)
 
 ### 離線版
-執行方法:
-1. 請至 [點擊此連結](https://github.com/papple23g/ahkcompiler/releases/download/1.12.0/AHK.Blockly.1.12.0.zip) 下載 `.zip` 檔後解壓縮
-2. 執行裡面的 `ahktool.html` 與 `ahkblockly.html` 網頁檔案即可
+
+1. 下載並完整解壓縮 [AHK 語法產生器 1.13.0](https://github.com/papple23g/ahkcompiler/releases/download/1.13.0/AHK.Blockly.1.13.0.zip)。
+2. 用瀏覽器開啟 `ahktool.html`（填表）或 `ahkblockly.html`（積木），即可離線產生 AutoHotkey v1.1 語法。
+
+[下載舊版 1.12.0](https://github.com/papple23g/ahkcompiler/releases/download/1.12.0/AHK.Blockly.1.12.0.zip)

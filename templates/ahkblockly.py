@@ -3015,7 +3015,8 @@ def XmlToAHK(ev):
         ahk_code += "\n;=====================\n" * \
             (end_ahk_code != "") + end_ahk_code
 
-        textarea_ahk_elt.innerHTML = ahk_code
+        # 以純文字寫入：<!（左側 Alt）等語法若當 HTML 解析會消失
+        textarea_ahk_elt.text = ahk_code
 
         # 移除暫時的div容器
         del div_parseXml_elt
@@ -5198,7 +5199,7 @@ return
 # 綁定事件:workspace更換時就轉譯blocks為xml
 def ClearAhkCodeArea(ev):
     # 清空AHK code
-    doc['textarea_ahk'].innerHTML = ""
+    doc['textarea_ahk'].text = ""
     # 禁用複製和下載AHK檔案按鈕
     for btn_elt in doc['div_copy_ahkfile_btns_area'].select('button'):
         btn_elt.disabled = True
@@ -5275,12 +5276,22 @@ def ImportXmlCode(ev):
 
 
 def DownloadXmlCode(ev):
-    # 先點擊 [轉換為AHK語法] 按鈕，確保AHK轉譯至XML完畢
-    doc['btn_blockToAhk'].click()
+    # 先轉換一次，確保AHK轉譯至XML完畢
+    BlocklyToXml(ev)
     # 獲取積木 XML 結構並輸出 XML 檔案
     xml_code = doc['textarea_xml'].value
     filename = "myahkblockly.xml"
     DownloadTextFile(filename, xml_code)
+
+
+# 定義動作:按下 [轉換為AHK語法]，確實產生語法才回報成功事件
+
+
+def ConvertByUser(ev):
+    doc['textarea_ahk'].text = ""
+    BlocklyToXml(ev)
+    if doc['textarea_ahk'].text.strip():
+        window.TrackToolSuccess("ahk_generate_success", "blockly")
 
 
 # 設置AHK語法轉換結果畫面元素
@@ -5289,7 +5300,7 @@ div_showAhkArea_elt = DIV(id="div_show_ahk_area")
 # 設置橫幅DIV元素，並填充文字和複製、下載按鈕
 div_showAhkAreaHeader_elt = DIV(id="div_show_ahk_btns")
 div_showAhkAreaHeader_elt <= BUTTON(
-    "▼轉換為AHK語法", id="btn_blockToAhk").bind("click", BlocklyToXml)
+    "▼轉換為AHK語法", id="btn_blockToAhk").bind("click", ConvertByUser)
 div_showAhkAreaHeader_elt <= BUTTON("💾另存積木檔").bind("click", DownloadXmlCode)
 div_showAhkAreaHeader_elt <= BUTTON("📥匯入積木檔").bind("click", ImportXmlCode)
 
@@ -5297,19 +5308,25 @@ div_showAhkAreaHeader_elt <= BUTTON("📥匯入積木檔").bind("click", ImportX
 
 
 def CopyAhkCode(ev):
-    ahk_code = doc['textarea_ahk'].innerHTML
-    CopyTextToClipborad(ahk_code)
-    alert('複製成功!')
+    ahk_code = doc['textarea_ahk'].text
+    if not ahk_code.strip():
+        alert('沒有可複製的語法')
+    elif CopyTextToClipborad(ahk_code):
+        window.TrackToolSuccess("ahk_copy_success", "blockly")
+        alert('複製成功!')
+    else:
+        alert('複製失敗，請選取語法後手動複製')
 
 # 定義動作:下載AHK檔案
 
 
 def DownloadAhkCode(ev):
-    ahk_code = JavascriptSymbolDecoder(doc['textarea_ahk'].innerHTML)
+    ahk_code = doc['textarea_ahk'].text
     filename = "myahk.ahk"
     DownloadTextFile(filename, ahk_code)
 
 
+# {% endverbatim %}{% if not offline %}{% verbatim %}
 async def DownloadAhkExe(ev):
     host = "https://compile.papple23g.com"
     btn_elt = ev.currentTarget
@@ -5320,8 +5337,7 @@ async def DownloadAhkExe(ev):
     btn_elt.classList.add('disabled_button')
 
     # 获取 AHK 代码
-    ahk_code = doc['textarea_ahk'].innerHTML
-    ahk_code = JavascriptSymbolDecoder(ahk_code)
+    ahk_code = doc['textarea_ahk'].text
 
     try:
         # 發送轉譯請求
@@ -5360,17 +5376,20 @@ async def DownloadAhkExe(ev):
         btn_elt.text = original_text
         btn_elt.disabled = False
         btn_elt.classList.remove('disabled_button')
+# {% endverbatim %}{% endif %}{% verbatim %}
 
 
 # 設置複製和下載按鈕
 div_showAhkAreaBtns_elt = DIV(id="div_copy_ahkfile_btns_area")
 div_showAhkAreaBtns_elt <= BUTTON("複製語法").bind("click", CopyAhkCode)
 div_showAhkAreaBtns_elt <= BUTTON("下載.ahk檔案").bind("click", DownloadAhkCode)
+# {% endverbatim %}{% if not offline %}{% verbatim %}
 div_showAhkAreaBtns_elt <= BUTTON(
     "下載.exe檔(64-bit)", style={'color': '#000094'}, id="btn_dl64exe").bind("click", lambda ev: aio.run(DownloadAhkExe(ev)))
 
 div_showAhkAreaBtns_elt <= SPAN(
     "←測試功能 (")+A("檢測到病毒?有何風險?", href="https://hackmd.io/1cw5qjUHR4avs__Vmw9YVg?view")+SPAN(")")
+# {% endverbatim %}{% endif %}{% verbatim %}
 
 # 排版
 div_showAhkArea_elt <= div_showAhkAreaHeader_elt
@@ -5394,21 +5413,25 @@ textarea_showXml_elt.bind('input', XmlToBlockly)
 div_textareaXml_elt <= textarea_showXml_elt
 
 
+# {% endverbatim %}{% if not offline %}{% verbatim %}
 # 設置使用說明iframe
-iframe_elt = IFRAME(src="https://hackmd.io/@papple12g/rJvq8d2uh")
-div_iframe_elt = DIV(iframe_elt)
+iframe_elt = IFRAME(src="https://hackmd.io/@papple12g/rJvq8d2uh", title="AHK 積木使用說明")
+div_iframe_elt = DIV(iframe_elt, id="ahk_help_column")
+# {% endverbatim %}{% endif %}{% verbatim %}
 
 # 設置子頁面標頭DIV元素
 div_title_elt = DIV()
 # 設置標頭H1元素
 VERSION = "1.14.2"  # VER: 更新版本號
-h1_title_elt = H1(f"AutoHotKey 積木語法產生器 v{VERSION}", style={
+version_title = H2(f"AutoHotKey 積木語法產生器 v{VERSION}", style={
                   "color": "rgb(220, 107, 57)", "font-size": "18px", "font-weight": "600", 'float': 'left'})
 # 設置FB DIV元素
 div_fb_elt = DIV(id='div_fb', style={'float': 'right'})
+# {% endverbatim %}{% if not offline %}{% verbatim %}
 div_fb_elt.innerHTML = r'<div id="fb-root" style="float:right"></div><div class="fb-like" data-href"https://papple23g-ahkcompiler.herokuapp.com/ahkblockly" data-layout="button_count" data-action="like" data-size="small" data-show-faces="false" data-share="true"></div>'  # style="float:right"
+# {% endverbatim %}{% endif %}{% verbatim %}
 #
-div_title_elt <= h1_title_elt
+div_title_elt <= version_title
 div_title_elt <= div_fb_elt+DIV(style={'clear': 'both'})
 
 # 排版
@@ -5421,31 +5444,41 @@ doc['blocklyDiv'].style.visibility = "visible"
 # 在ahkblockly_gui置入程式碼區塊
 doc['div_ahkblockly_gui'] <= div_showAhkArea_elt
 doc['div_ahkblockly_gui'] <= div_textareaXml_elt
+# {% endverbatim %}{% if not offline %}{% verbatim %}
 # 置入說明區塊
 doc['div_subMainPage'] <= div_iframe_elt
+# {% endverbatim %}{% endif %}{% verbatim %}
 AddStyle('''
 
     #div_ahkblockly_gui {
-        width: 69% !important;
+        width: min(69%, calc(100% - 368px)) !important;
         float: left;
         margin-bottom: 150px;
 
     }
 
-    iframe{
+    #div_subMainPage > #ahk_help_column {
         float: left;
+        width: max(calc(30% - 12px), 348px);
+        padding: 20px 0 0;
+    }
+
+    #ahk_help_column > iframe {
         border: none;
-        width: 30%;
+        width: 100%;
         min-width: 200px;
-        height: 1000px;
+        height: 607px; /* With the ad and spacing, the preview sidebar is 924.5px tall. */
     }
 
     @media only screen and (max-width: 911px) {
         #div_ahkblockly_gui {
             width: 90% !important;
+            margin-bottom: 0;
         }
-        iframe{
-            width: 90%;
+        #div_subMainPage > #ahk_help_column {
+            clear: both;
+            width: 100%;
+            padding-inline: clamp(0px, calc(50% - 150px), 20px);
         }
     }
 

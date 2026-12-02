@@ -204,6 +204,17 @@ WebElementAction(selector,action:="Click",value:=0,delay:=300){
 }
 # endregion 設置全域變數:AHK自定義函數字典
 
+# 產生成功事件：頁面載入後，使用者的操作第一次得到不同於預設值的完整語法時回報一次
+generation_state = {"initial": None, "complete": False, "reported": False}
+
+
+def ReportGeneratedScript(ahk_script):
+    if (generation_state["complete"] and not generation_state["reported"]
+            and generation_state["initial"] not in (None, ahk_script)):
+        generation_state["reported"] = True
+        window.TrackToolSuccess("ahk_generate_success", "form")
+
+
 # **定義定期刷新顯示AHK語法動作**
 
 
@@ -510,6 +521,9 @@ def render_ahk_script():
             else:
                 ahk_exec_script = "(錯誤)"
 
+        generation_state["complete"] = bool(ahk_key_script) and ahk_exec_script not in (
+            "", "錯誤", "(錯誤)")
+
         # ahk_exec_script若為多行指令，則補上"return"
         if "\n" in (ahk_key_script+ahk_exec_script) and (ahk_exec_script[-6:] != "return"):
             ahk_exec_script += "\nreturn"
@@ -574,6 +588,8 @@ def render_ahk_script():
 
     # 顯示關聯函式內容
     doc["ahk_function_srcipt_output"].text = ahk_function_srcipt_output_text
+
+    ReportGeneratedScript(ahk_script)
 
 # 定義觸發事件:改變INPUT時變動AHK語法
 
@@ -1538,6 +1554,10 @@ AddStyle("""
         margin-top: 10px;
         margin-left: 30px;
     }
+    #DIV_func_conent input[type="text"]{
+        box-sizing: border-box;
+        max-width: calc(100% - 6px);
+    }
 """)
 
 AddStyle("""
@@ -1725,8 +1745,12 @@ def doCopy(ev):
     if (ahk_function_srcipt_output_text != "(無)") and (doc['dont_copy_function'].checked):
         string += "\n\n"
         string += doc["ahk_function_srcipt_output"].text
-    CopyTextToClipborad(string)
-    alert("複製語法成功")
+    if CopyTextToClipborad(string):
+        if generation_state["complete"]:
+            window.TrackToolSuccess("ahk_copy_success", "form")
+        alert("複製語法成功")
+    else:
+        alert("複製失敗，請選取語法後手動複製")
 
 # 定義複製所有函式動作
 
@@ -1739,13 +1763,15 @@ def doCopyAllFunction(ev):
 # 設置子頁面標頭DIV元素
 div_title_elt = DIV()
 # 設置版本標題
-h1_title_elt = H1(f"AutoHotKey 自動化工具語法產生器 v{VERSION}", style={
+version_title = H2(f"AutoHotKey 自動化工具語法產生器 v{VERSION}", style={
                   "color": "#3939dc", "font-size": "18px", "font-weight": "600", 'float': 'left'})
 # 設置FB DIV元素
 div_fb_elt = DIV(id='div_fb', style={'float': 'right'})
+# {% if not offline %}
 div_fb_elt.innerHTML = r'<div id="fb-root" style="float:right"></div><div class="fb-like" data-href"https://papple23g-ahkcompiler.herokuapp.com/ahktool" data-layout="button_count" data-action="like" data-size="small" data-show-faces="false" data-share="true"></div>'  # style="float:right"
+# {% endif %}
 #
-div_title_elt <= h1_title_elt
+div_title_elt <= version_title
 div_title_elt <= div_fb_elt+DIV(style={'clear': 'both'})
 
 
@@ -1791,31 +1817,42 @@ AddStyle("""
     }
 """)
 
+# {% if not offline %}
 # 設置使用說明iframe
-iframe_elt = IFRAME(src="https://hackmd.io/@papple12g/rJvq8d2uh")
-div_iframe_elt = DIV(iframe_elt)
+iframe_elt = IFRAME(src="https://hackmd.io/@papple12g/rJvq8d2uh", title="AHK 填表工具使用說明")
+div_iframe_elt = DIV(iframe_elt, id="ahk_help_column")
 doc['div_subMainPage'] <= div_iframe_elt
+# {% endif %}
 AddStyle('''
     div.main {
-        width: 69% !important;
+        width: min(69%, calc(100% - 368px)) !important;
         float: left;
-        margin-right: 150px;
+        margin-right: 0;
         margin-bottom: 150px;
     }
 
-    iframe{
-        float: left;
+    #div_subMainPage > #ahk_help_column {
+        float: right;
+        width: max(calc(30% - 12px), 348px);
+        padding: 20px 0 0;
+    }
+
+    #ahk_help_column > iframe {
         border: none;
-        width: 460px;
+        width: 100%;
         height: 1000px;
     }
 
     @media only screen and (max-width: 911px) {
         div.main {
             width: 90% !important;
+            margin-bottom: 0;
         }
-        iframe{
-            width: 90%;
+        #div_subMainPage > #ahk_help_column {
+            float: none;
+            clear: both;
+            width: 100%;
+            padding-inline: clamp(0px, calc(50% - 150px), 20px);
         }
     }
 ''')
@@ -1825,3 +1862,4 @@ doc['ifWinTitle_InputElt'].disabled = True
 
 # 刷新語法
 render_ahk_script()  # 載入時刷新語法
+generation_state["initial"] = doc["ahk_srcipt_output"].text
